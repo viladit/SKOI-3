@@ -4,3 +4,4 @@ __pycache__/
 .DS_Store
 data/.*.collector.sqlite3*
 runs/
+/data/own_test/

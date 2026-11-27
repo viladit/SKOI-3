@@ -17,7 +17,8 @@ from pathlib import Path
 
 from PIL import Image, ImageOps, UnidentifiedImageError
 
-CLASSES = tuple("IJLOSTZ")
+CLASSES = ("square", "other")
+LEGACY_CLASS = {letter: ("square" if letter == "O" else "other") for letter in "IJLOSTZ"}
 FIELDS = ("filename", "label", "session", "source")
 MAX_FILE = 16 * 1024 * 1024
 MAX_BODY = 4 * ((MAX_FILE + 2) // 3) + 8192
@@ -149,9 +150,11 @@ class Collection:
     def status(self):
         with closing(sqlite3.connect(self.db)) as db:
             counts = dict.fromkeys(CLASSES, 0)
-            counts.update(db.execute("SELECT label,COUNT(*) FROM samples GROUP BY label"))
+            for label, count in db.execute("SELECT label,COUNT(*) FROM samples GROUP BY label"):
+                # Existing CSV rows keep the original seven-class annotation.
+                counts[LEGACY_CLASS.get(label, label)] += count
         total = sum(counts.values())
-        return {"counts": counts, "total": total, "ready": total >= 50 and min(counts.values()) >= 7}
+        return {"counts": counts, "total": total, "ready": total >= 50 and all(counts.values())}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -204,7 +207,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=Path(__file__).parent / "data" / "own_test")
+    parser.add_argument("--output", type=Path, default=Path(__file__).resolve().parents[1] / "data" / "own_test")
     parser.add_argument("--port", type=int, default=8765)
     args = parser.parse_args()
     try:

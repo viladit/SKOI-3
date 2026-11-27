@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Сбор теста · Тетромино</title>
+<style>
+:root{color-scheme:light;--ink:#142c29;--muted:#506762;--accent:#096858;--line:#d0ddd6;--paper:#fffefa;font-family:"Inter","Arial",sans-serif;color:var(--ink);background:#eff3ed}
+*{box-sizing:border-box}body{margin:0}main{width:min(1200px,100%);margin:auto;padding:38px clamp(16px,4vw,54px) 46px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,4vw,48px);letter-spacing:-.05em;line-height:1.03}h2{font-size:19px;letter-spacing:-.03em}p{line-height:1.5}header{display:flex;gap:16px;align-items:center;margin-bottom:14px}
+.mark{display:grid;grid-template:repeat(2,13px)/repeat(3,13px);gap:2px;background:#17483f;padding:10px;border-radius:10px}.mark i{background:#d4f8a6;border-radius:2px}.mark i:first-child{grid-column:2}.mark i:nth-child(2){grid-column:1}
+.intro,.hint,small{color:var(--muted)}.intro{margin-bottom:24px;max-width:76ch}.layout{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(254px,1fr);gap:16px}
+.card{min-width:0;border:1px solid var(--line);border-radius:16px;background:var(--paper);padding:clamp(15px,2vw,24px)}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.between{justify-content:space-between}.stack{display:grid;gap:16px;align-content:start}
+h2 + .hint{margin-top:5px}.hint{font-size:14px}.actions{margin:16px 0 12px;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+button,.filelabel,input,select{font:inherit}button,.filelabel,select{border:1px solid #abbdb4;border-radius:8px;padding:8px 12px;background:#fffefa;color:var(--ink);font-weight:600;line-height:1.25;cursor:pointer}button:hover,.filelabel:hover{border-color:var(--accent);background:#eff6ed}button:disabled{opacity:.46;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,.filelabel:focus-within{outline:3px solid #3b9883;outline-offset:2px}.filelabel{position:relative;display:inline-block}.filelabel input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+.zoom{font-size:13px;color:var(--muted);margin-left:auto}.zoom select{padding:6px}
+.viewport{height:clamp(280px,43vh,500px);overflow:auto;background:#152a28;border-radius:10px;position:relative;border:1px solid #25423c}.placeholder{height:100%;display:grid;align-content:center;text-align:center;justify-items:center;padding:16px;color:#c4d9c9;font-size:14px}
+.placeholder strong{display:block;font-size:17px;color:#f0f7ed;margin-bottom:4px}.placeholder b{width:36px;height:36px;border:1px dashed #acc7b8;border-radius:8px;display:grid;place-items:center;font:25px/1 monospace;margin-bottom:14px}
+.stage{position:relative;cursor:crosshair;touch-action:none;user-select:none;line-height:0}.stage img{width:100%;height:auto;pointer-events:none;display:block}.outline{position:absolute;pointer-events:none;border:2px solid #c2ff8c;box-shadow:0 0 0 1px #14382b,inset 0 0 0 1px #16372c;background:#b5ff6922}
+.previewline{display:flex;gap:12px;align-items:center;margin-top:13px}.preview{height:62px;width:82px;background:#e8eee8;border:1px solid var(--line);border-radius:6px;object-fit:contain}.dimensions{font:600 14px/1.5 ui-monospace,monospace}
+fieldset{border:0;margin:0;padding:0;min-width:0}legend,.field{font-weight:650;font-size:14px}legend{padding:0;margin-bottom:8px}.classes{display:flex;gap:5px;flex-wrap:wrap}
+.choice{position:relative;cursor:pointer}.choice input{position:absolute;opacity:0}.choice span{display:grid;place-items:center;min-width:32px;min-height:33px;border:1px solid #b8c7bc;border-radius:6px;font:700 18px monospace}.choice input:checked + span{background:var(--ink);color:white;border-color:var(--ink)}.choice input:focus-visible + span{outline:3px solid #3b9883;outline-offset:1px}.field{display:block}.field input{margin-top:5px;width:100%;padding:9px;border-radius:7px;border:1px solid #b5c7bb;background:#fff;color:var(--ink);font-size:15px;font-weight:400}
+.primary{background:var(--accent);border-color:var(--accent);color:white;padding:11px 14px;width:100%}.primary:hover:enabled{background:#064d43;color:white}.notice{margin-top:8px;font-size:14px;color:var(--accent)}.notice:empty{display:none}.notice.error{color:#992b29}
+.progress{margin-top:16px}.total{font:600 18px ui-monospace,monospace}.rail{height:7px;background:#e4ebe1;border-radius:4px;overflow:hidden;margin:12px 0}.rail span{display:block;height:100%;background:#387960;width:0%}
+.counts{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.count{display:flex;align-items:baseline;justify-content:space-between;font-size:13px;border:1px solid var(--line);border-radius:7px;padding:8px;gap:4px}.count b{font:700 16px monospace}.count.done{background:#e5f0de;border-color:#b5cfa6}
+[hidden]{display:none!important}@media(max-width:800px){.layout{grid-template-columns:minmax(0,1fr)}.viewport{height:340px}.counts{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:450px){main{padding:22px 12px}.zoom{margin-left:0}.viewport{height:260px}.counts{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+</head>
+<body><main>
+<header><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><h1>Сбор теста по тетромино</h1></header>
+<p class="intro">Для каждого примера дождитесь новой фигуры в своей игре. Снимите кадр, выделите активную фигуру целиком с небольшим полем и подпишите её самостоятельно.</p>
+<div class="layout"><section class="card">
+<h2>Скриншот игры</h2>
+<div class="actions"><label class="filelabel">Выбрать файл<input id="file" type="file" accept="image/png,image/jpeg" aria-label="Выбрать скриншот"></label>
+<button type="button" id="paste">Вставить кадр</button>
+<label class="zoom">Масштаб <select id="zoom" disabled><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label></div>
+<div class="viewport" id="viewport"><div class="placeholder" id="placeholder"><b aria-hidden="true">+</b><strong>Добавьте скриншот</strong><p>Перетащите сюда PNG/JPEG до 16 МиБ<br>или нажмите ⌘V / Ctrl+V.</p></div>
+<div class="stage" id="stage" hidden><img id="frame" alt="Игровой кадр для выделения фигуры" draggable="false"><div class="outline" id="outline" hidden></div></div></div>
+<div class="previewline"><canvas id="preview" class="preview" width="82" height="62" aria-label="Предпросмотр выделенного фрагмента"></canvas>
+<div><p class="dimensions" id="size">Область не выбрана</p><p class="hint">Протяните прямоугольник от угла до угла. Повторите для новой обрезки.</p></div></div>
+</section><section class="card"><form id="form" class="stack">
+<h2>Разметка фрагмента</h2>
+<fieldset><legend>Активная фигура</legend><div class="classes" id="classes"></div></fieldset>
+<label class="field">Игра или источник<input id="source" required maxlength="200" placeholder="Например, TETR.IO, своя игра"></label>
+<label class="field">Игровая сессия<input id="session" required maxlength="200" placeholder="Например, партия-01"></label>
+<p class="hint">Одна фигура за одно появление. Вырежьте соседние блоки, тень и панель следующей фигуры из области примера.</p>
+<div><button class="primary" id="save" type="submit" disabled>Сохранить фрагмент</button><p role="status" aria-live="polite" class="notice" id="notice"></p></div>
+</form></section></div>
+<section class="card progress"><div class="row between"><h2>Собранные изображения</h2><span class="total" id="total">… / 50</span></div><div class="rail"><span id="bar"></span></div>
+<div class="counts" id="counts"></div><p class="hint" style="margin-top:9px" id="goal">Минимум 50 кадров и по семь фигур каждого класса.</p></section>
+</main><script>
+"use strict";
+const el = id => document.getElementById(id);
+const labels = [..."IJLOSTZ"];
+const frame = el("frame"), stage = el("stage"), viewport = el("viewport");
+let file = null, frameURL = null, box = null, anchor = null, saving = false, generation = 0, selectionBeforeDrag = null;
+for (const label of labels) {
+  const choice = document.createElement("label");
+  choice.className = "choice";
+  choice.innerHTML = '<input type="radio" name="label" required value="'+label+'"><span>'+label+'</span>';
+  el("classes").append(choice);
+}
+for (const key of ["session", "source"]) {
+  try { el(key).value = localStorage.getItem("tetromino."+key) || ""; } catch {}
+  el(key).addEventListener("change", () => {
+    try { localStorage.setItem("tetromino."+key, el(key).value.trim()); } catch {}
+  });
+}
+function message(text, error = false) {
+  el("notice").textContent = text;
+  el("notice").classList.toggle("error", error);
+}
+function toggleSave() {
+  const label = document.querySelector('input[name="label"]:checked');
+  el("save").disabled = saving || !file || !box || !label || !el("source").value.trim() || !el("session").value.trim();
+}
+el("form").addEventListener("input", toggleSave);
+function resetView() {
+  anchor = box = file = null;
+  const chosen = document.querySelector('input[name="label"]:checked');
+  if (chosen) chosen.checked = false;
+  frame.removeAttribute("src");
+  if (frameURL) URL.revokeObjectURL(frameURL);
+  frameURL = null;
+  stage.hidden = true; el("placeholder").hidden = false; el("zoom").disabled = true;
+  el("zoom").value = "1";
+  el("file").value = "";
+  drawBox(); toggleSave();
+}
+function scaleView() {
+  if (!file) return;
+  const base = Math.min(viewport.clientWidth, viewport.clientHeight * frame.naturalWidth / frame.naturalHeight);
+  stage.style.width = Math.max(1, base * Number(el("zoom").value))+"px";
+  stage.style.margin = stage.offsetWidth <= viewport.clientWidth ? "0 auto" : "0";
+}
+el("zoom").onchange = scaleView;
+new ResizeObserver(scaleView).observe(viewport);
+async function loadFile(next) {
+  if (!next || saving) return;
+  const current = ++generation;
+  if (next.size > 16 * 1024 * 1024 || !["image/png","image/jpeg"].includes(next.type)) {
+    message("Выберите PNG или JPEG размером до 16 МиБ.", true); return;
+  }
+  const url = URL.createObjectURL(next), probe = new Image();
+  probe.src = url;
+  try {
+    await probe.decode();
+    if (probe.naturalWidth * probe.naturalHeight > 20000000) throw Error("Кадр больше 20 мегапикселей.");
+    if (current !== generation || saving) { URL.revokeObjectURL(url); return; }
+    resetView();
+    file = next; frameURL = url; frame.src = url;
+    await frame.decode();
+    if (current !== generation) return;
+    stage.hidden = false; el("placeholder").hidden = true; el("zoom").disabled = false;
+    viewport.scrollTo(0,0); scaleView(); message("Кадр загружен. Обведите активную фигуру.");
+  } catch (e) { URL.revokeObjectURL(url); if (current === generation) message(e.message || "Не удалось открыть изображение.", true); }
+}
+el("file").onchange = e => loadFile(e.target.files[0]);
+document.addEventListener("paste", e => {
+  const img = [...e.clipboardData.items].find(item => item.type.startsWith("image/"));
+  if (img) { e.preventDefault(); loadFile(img.getAsFile()); }
+});
+for (const event of ["dragover","drop"]) viewport.addEventListener(event, e => {
+  e.preventDefault(); if (event === "drop") loadFile(e.dataTransfer.files[0]);
+});
+el("paste").onclick = async () => {
+  try {
+    for (const item of await navigator.clipboard.read()) {
+      const type = item.types.find(x => ["image/png","image/jpeg"].includes(x));
+      if (type) { await loadFile(await item.getType(type)); return; }
+    }
+    message("В буфере нет изображения.", true);
+  } catch { message("Вставьте скриншот сочетанием ⌘V / Ctrl+V или выберите файл.", true); }
+};
+function point(e) {
+  const r = frame.getBoundingClientRect();
+  return [[e.clientX,r.left,r.width,frame.naturalWidth],[e.clientY,r.top,r.height,frame.naturalHeight]]
+    .map(([v,start,length,n]) => Math.max(0,Math.min(n,Math.round((v-start)*n/length))));
+}
+function dragTo(e) {
+  const [x,y] = point(e), [ax,ay] = anchor;
+  box = [Math.min(ax,x),Math.min(ay,y),Math.max(ax,x),Math.max(ay,y)];
+  drawBox();
+}
+stage.onpointerdown = e => {
+  if (!file || saving || anchor || e.button !== 0) return;
+  e.preventDefault(); selectionBeforeDrag = box; anchor = point(e);
+  stage.setPointerCapture(e.pointerId); dragTo(e); toggleSave();
+};
+stage.onpointermove = e => { if (anchor && stage.hasPointerCapture(e.pointerId)) dragTo(e); };
+stage.onpointerup = e => {
+  if (!anchor || !stage.hasPointerCapture(e.pointerId)) return;
+  dragTo(e); anchor = null;
+  if (box[2]-box[0] < 4 || box[3]-box[1] < 4) { box = selectionBeforeDrag; message("Выделение должно быть не меньше 4 × 4 пикселей.",true); }
+  drawBox(); toggleSave();
+};
+stage.onpointercancel = () => { if (anchor) { box = selectionBeforeDrag; anchor = null; drawBox(); toggleSave(); } };
+function drawBox() {
+  const outline = el("outline"), canvas = el("preview"), ctx = canvas.getContext("2d");
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  if (!box) { outline.hidden = true; el("size").textContent = "Область не выбрана"; return; }
+  const [l,t,r,b] = box, w = r-l, h = b-t, nw = frame.naturalWidth, nh = frame.naturalHeight;
+  Object.assign(outline.style,{left:100*l/nw+"%",top:100*t/nh+"%",width:100*w/nw+"%",height:100*h/nh+"%"});
+  outline.hidden = false; el("size").textContent = w+" × "+h+" px";
+  if (w && h) {
+    const k = Math.min(canvas.width/w, canvas.height/h);
+    ctx.drawImage(frame,l,t,w,h,(canvas.width-k*w)/2,(canvas.height-k*h)/2,k*w,k*h);
+  }
+}
+function showCounts(state) {
+  el("counts").replaceChildren(); el("total").textContent = state.total+" / 50";
+  for (const label of labels) {
+    const cell = document.createElement("div");
+    cell.className = "count"+(state.counts[label]>=7 ? " done" : "");
+    cell.innerHTML = "<b>"+label+"</b><span>"+Number(state.counts[label])+" / 7</span>"; el("counts").append(cell);
+  }
+  const filled = labels.reduce((s,l) => s+Math.min(7,state.counts[l]),0);
+  const extra = state.total > filled ? 1 : 0;
+  el("bar").style.width = 2*(filled+extra)+"%";
+  el("goal").textContent = state.ready ? "Минимум набран. Можно переходить к независимой оценке." : "Цель — по 7 каждого класса и ещё 1 изображение любого класса.";
+}
+fetch("/api/status").then(r => { if (!r.ok) throw Error(); return r.json(); }).then(showCounts)
+  .catch(() => message("Не удалось получить счётчики. Проверьте, запущен ли локальный сервер.",true));
+function dataURL(blob) {
+  return new Promise((resolve,reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result.split(",")[1]); reader.onerror = reject; reader.readAsDataURL(blob); });
+}
+el("form").onsubmit = async e => {
+  e.preventDefault(); if (el("save").disabled || anchor) return;
+  saving = true; toggleSave(); message("Сохраняю фрагмент…");
+  try {
+    const payload = {label: new FormData(el("form")).get("label"), session:el("session").value.trim(), source:el("source").value.trim(), box, image:await dataURL(file)};
+    const res = await fetch("/api/samples",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+    const info = await res.json(); if (!res.ok) throw Error(info.error || "Ошибка сохранения.");
+    showCounts(info); resetView(); message("Фрагмент "+payload.label+" сохранён. Добавьте следующий кадр.");
+  } catch (e) { message(e.message || "Не удалось сохранить фрагмент.",true); }
+  finally { saving = false; toggleSave(); }
+};
+</script></body></html>

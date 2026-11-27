@@ -1,0 +1,21 @@
+{
+  "correct": 50,
+  "total": 50,
+  "accuracy": 1.0,
+  "classes": [
+    "square",
+    "other"
+  ],
+  "confusion_matrix": [
+    [
+      11,
+      0
+    ],
+    [
+      0,
+      39
+    ]
+  ],
+  "loss": 0.008393124677240849,
+  "matches_development_input": 0
+}
